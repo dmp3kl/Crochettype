@@ -32,6 +32,8 @@ import {
   StitchCategory,
   StitchType,
   SymmetryMode,
+  YarnColor,
+  formatYarnLabel,
   getActiveLayer,
   getColor
 } from '../model/types';
@@ -78,8 +80,10 @@ interface EditorViewProps {
   onLayerOpacity: (id: string, op: number) => void;
   onMoveLayer: (id: string, delta: number) => void;
   onDeleteLayer: (id: string) => void;
-  onApplyCuratedPalette: (paletteId: string) => void;
-  onAddCustomColor: (name: string, hex: string) => void;
+  onApplyCuratedPalette: (paletteId: string, replace: boolean) => void;
+  onApplyCustomPalette: (colors: YarnColor[], label: string, replace: boolean) => void;
+  onAddCustomColor: (name: string, hex: string, brand?: string, code?: string) => void;
+  onRemoveColor: (colorId: string) => void;
   onApplyPhoto: (result: ImageConversionResult, replace: boolean) => void;
   onStatus: (msg: string) => void;
 }
@@ -117,7 +121,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
   onMoveLayer,
   onDeleteLayer,
   onApplyCuratedPalette,
+  onApplyCustomPalette,
   onAddCustomColor,
+  onRemoveColor,
   onApplyPhoto,
   onStatus
 }) => {
@@ -296,7 +302,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
               key={yarn.id}
               className={`swatch ${yarn.id === selectedColorId ? 'active' : ''}`}
               style={{ background: yarn.hex }}
-              title={yarn.name}
+              title={formatYarnLabel(yarn)}
               onClick={() => onSetColor(yarn.id)}
             />
           ))}
@@ -365,7 +371,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
           selectedColorId={selectedColorId}
           onSelectColor={onSetColor}
           onApplyCurated={onApplyCuratedPalette}
+          onApplyCustomPalette={onApplyCustomPalette}
           onAddCustom={onAddCustomColor}
+          onRemoveColor={onRemoveColor}
           onClose={() => setModal(null)}
         />
       )}

@@ -1,6 +1,6 @@
 import { summarizePattern } from '../engine/patternSummary';
 import { drawStitchOnCanvas2D } from '../engine/stitchVectors';
-import { CrochetProject, STITCH_BY_TYPE, getColor, gridToWorld } from '../model/types';
+import { CrochetProject, STITCH_BY_TYPE, formatYarnLabel, getColor, gridToWorld } from '../model/types';
 import { DEFAULT_EXPORT_OPTIONS, ExportOptions, calculateWorldBounds } from './bounds';
 
 export function renderProjectToOffscreenCanvas(
@@ -153,7 +153,7 @@ export function renderProjectToOffscreenCanvas(
       ctx.stroke();
       ctx.fillStyle = '#3B342F';
       ctx.font = '400 21px "DM Sans", sans-serif';
-      ctx.fillText(`${yarn.name} (${count} pts)`, lx + 42, ly);
+      ctx.fillText(`${formatYarnLabel(yarn)} (${count} pts)`, lx + 42, ly);
       idx++;
     }
   }

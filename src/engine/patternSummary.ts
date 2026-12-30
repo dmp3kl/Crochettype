@@ -4,6 +4,7 @@ import {
   STITCH_BY_TYPE,
   StitchType,
   YarnColor,
+  formatYarnShort,
   getAllVisibleStitches,
   getColor
 } from '../model/types';
@@ -93,7 +94,7 @@ function buildRle(ordered: PlacedStitch[], project: CrochetProject): string {
     ) {
       count++;
     }
-    const colorSuffix = multiColor ? ` [${getColor(project, cur.colorId).name}]` : '';
+    const colorSuffix = multiColor ? ` [${formatYarnShort(getColor(project, cur.colorId))}]` : '';
     tokens.push(`${count} ${STITCH_BY_TYPE[cur.type].abbrEs}${colorSuffix}`);
     i += count;
   }

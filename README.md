@@ -20,7 +20,7 @@ npm install
 npm run dev
 ```
 
-Abrí `http://localhost:5173` en tu navegador para probar y diseñar en tiempo real.
+Abre `http://localhost:5173` en tu navegador para probar y diseñar en tiempo real.
 
 ## Pruebas y compilación del APK Android
 

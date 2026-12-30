@@ -1,6 +1,6 @@
 import { summarizePattern } from '../engine/patternSummary';
 import { stitchToSvgGroup } from '../engine/stitchVectors';
-import { CrochetProject, STITCH_BY_TYPE, getColor } from '../model/types';
+import { CrochetProject, STITCH_BY_TYPE, formatYarnLabel, getColor } from '../model/types';
 import { DEFAULT_EXPORT_OPTIONS, ExportOptions, calculateWorldBounds } from './bounds';
 
 function esc(str: string): string {
@@ -110,7 +110,7 @@ export function exportProjectToSvg(
         `  <circle cx="${f(lx + 12)}" cy="${f(ly - 4)}" r="8" fill="${yarn.hex}" stroke="#2B2623" stroke-width="1"/>`
       );
       lines.push(
-        `  <text x="${f(lx + 30)}" y="${f(ly)}" font-family="sans-serif" font-size="12" fill="#3B342F">${esc(`${yarn.name} (${count} pts)`)}</text>`
+        `  <text x="${f(lx + 30)}" y="${f(ly)}" font-family="sans-serif" font-size="12" fill="#3B342F">${esc(`${formatYarnLabel(yarn)} (${count} pts)`)}</text>`
       );
       idx++;
     }

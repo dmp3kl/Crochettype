@@ -1,6 +1,6 @@
 {
   "name": "crochetdroid",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "CrochetDroid — Taller de diagramas de crochet (Web + Android via Capacitor)",

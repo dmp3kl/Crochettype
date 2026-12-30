@@ -37,6 +37,53 @@ export function convertImageElement(
   return convertRgbaGrid(data, cols, rows, config, layerName);
 }
 
+export function extractPaletteFromImage(
+  img: HTMLImageElement,
+  maxColors = 8,
+  brandName?: string
+): YarnColor[] {
+  const sampleW = 64;
+  const sampleH = Math.max(16, Math.min(64, Math.round((sampleW * img.naturalHeight) / Math.max(1, img.naturalWidth))));
+  const canvas = document.createElement('canvas');
+  canvas.width = sampleW;
+  canvas.height = sampleH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('No se pudo inicializar el contexto 2D');
+  ctx.drawImage(img, 0, 0, sampleW, sampleH);
+  const { data } = ctx.getImageData(0, 0, sampleW, sampleH);
+  return extractPaletteFromRgba(data, maxColors, brandName);
+}
+
+export function extractPaletteFromRgba(
+  rgba: Uint8ClampedArray,
+  maxColors = 8,
+  brandName?: string
+): YarnColor[] {
+  const k = Math.max(2, Math.min(16, Math.round(maxColors)));
+  const samples: Array<[number, number, number]> = [];
+  for (let i = 0; i < rgba.length; i += 4) {
+    const r = rgba[i];
+    const g = rgba[i + 1];
+    const b = rgba[i + 2];
+    const a = rgba[i + 3];
+    if (a < 64) continue;
+    samples.push([r, g, b]);
+  }
+  const centroids =
+    samples.length === 0
+      ? ([[43, 38, 35]] as Array<[number, number, number]>)
+      : runKMeans(samples, Math.min(k, samples.length));
+
+  const cleanBrand = brandName?.trim() || undefined;
+  return centroids.map((rgb, idx) => ({
+    id: uid(`ext_c${idx + 1}`),
+    name: `Tono ${idx + 1}`,
+    hex: rgbToHex(rgb[0], rgb[1], rgb[2]),
+    brand: cleanBrand,
+    code: String(idx + 1).padStart(2, '0')
+  }));
+}
+
 export function convertRgbaGrid(
   rgba: Uint8ClampedArray,
   cols: number,

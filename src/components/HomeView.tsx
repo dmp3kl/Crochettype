@@ -106,7 +106,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <div className="instruction-box" style={{ textAlign: 'center', padding: 28 }}>
               <div style={{ fontWeight: 700, marginBottom: 4 }}>Todavía no hay patrones en esta vista</div>
               <div style={{ color: 'var(--ink-muted)' }}>
-                Tocá <strong>Nuevo patrón</strong> para empezar en redondo, en filas o desde una foto.
+                Toca <strong>Nuevo patrón</strong> para empezar en redondo, en filas o desde una foto.
               </div>
             </div>
           ) : (

@@ -430,18 +430,38 @@ export const App: React.FC = () => {
             const nextActive = activeProject.activeLayerId === id ? remaining[remaining.length - 1].id : activeProject.activeLayerId;
             commitProject({ ...activeProject, layers: remaining, activeLayerId: nextActive });
           }}
-          onApplyCuratedPalette={(paletteId) => {
+          onApplyCuratedPalette={(paletteId, replace) => {
             const curated = YARN_PALETTES.find((p) => p.id === paletteId);
             if (!curated) return;
-            const existing = new Set(activeProject.palette.map((c) => c.id));
-            const merged = [...activeProject.palette, ...curated.colors.filter((c) => !existing.has(c.id))];
-            commitProject({ ...activeProject, palette: merged });
+            const nextPalette = replace
+              ? [...curated.colors]
+              : [
+                  ...activeProject.palette,
+                  ...curated.colors.filter((c) => !activeProject.palette.some((e) => e.id === c.id))
+                ];
+            commitProject({ ...activeProject, palette: nextPalette });
             setSelectedColorId(curated.colors[0].id);
+            showToast(replace ? `Paleta cambiada a ${curated.name}` : `Sumada paleta ${curated.name}`);
           }}
-          onAddCustomColor={(name, hex) => {
-            const color = { id: uid('yarn'), name, hex };
+          onApplyCustomPalette={(colors, label, replace) => {
+            if (colors.length === 0) return;
+            const nextPalette = replace ? [...colors] : [...activeProject.palette, ...colors];
+            commitProject({ ...activeProject, palette: nextPalette });
+            setSelectedColorId(colors[0].id);
+            showToast(replace ? `Paleta extraída (${label}) aplicada` : `Sumados ${colors.length} tonos de ${label}`);
+          }}
+          onAddCustomColor={(name, hex, brand, code) => {
+            const color = { id: uid('yarn'), name, hex, brand, code };
             commitProject({ ...activeProject, palette: [...activeProject.palette, color] });
             setSelectedColorId(color.id);
+          }}
+          onRemoveColor={(colorId) => {
+            if (activeProject.palette.length <= 1) return;
+            const remaining = activeProject.palette.filter((c) => c.id !== colorId);
+            commitProject({ ...activeProject, palette: remaining });
+            if (selectedColorId === colorId) {
+              setSelectedColorId(remaining[0].id);
+            }
           }}
           onApplyPhoto={(res: ImageConversionResult, replace: boolean) => {
             const mergedPalette = [

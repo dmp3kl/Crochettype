@@ -71,16 +71,70 @@ export interface YarnColor {
   id: string;
   name: string;
   hex: string;
+  brand?: string;
+  code?: string;
   weight?: string;
+}
+
+export function formatYarnLabel(yarn: YarnColor): string {
+  const details = [yarn.brand, yarn.code].filter(Boolean).join(' · ');
+  return details ? `${yarn.name} (${details})` : yarn.name;
+}
+
+export function formatYarnShort(yarn: YarnColor): string {
+  return yarn.code ? `${yarn.name} · ${yarn.code}` : yarn.name;
 }
 
 export interface CuratedPalette {
   id: string;
   name: string;
+  brand?: string;
   colors: YarnColor[];
 }
 
 export const YARN_PALETTES: CuratedPalette[] = [
+  {
+    id: 'revesderecho_bamboo',
+    name: 'Revesderecho · Bamboo',
+    brand: 'Revesderecho Bamboo',
+    colors: [
+      { id: 'rdb_0001', name: 'Blanco', hex: '#F7F5F0', brand: 'Revesderecho Bamboo', code: '0001' },
+      { id: 'rdb_0049', name: 'Crudo', hex: '#EAE0CC', brand: 'Revesderecho Bamboo', code: '0049' },
+      { id: 'rdb_0067', name: 'Mostaza', hex: '#D4A02E', brand: 'Revesderecho Bamboo', code: '0067' },
+      { id: 'rdb_0068', name: 'Naranjo', hex: '#E36B2C', brand: 'Revesderecho Bamboo', code: '0068' },
+      { id: 'rdb_0078', name: 'Rojo', hex: '#BE2F34', brand: 'Revesderecho Bamboo', code: '0078' },
+      { id: 'rdb_0013', name: 'Rosa Viejo', hex: '#C98C96', brand: 'Revesderecho Bamboo', code: '0013' },
+      { id: 'rdb_0063', name: 'Lila', hex: '#A894C4', brand: 'Revesderecho Bamboo', code: '0063' },
+      { id: 'rdb_0021', name: 'Celeste', hex: '#8BBCD9', brand: 'Revesderecho Bamboo', code: '0021' },
+      { id: 'rdb_0081', name: 'Turquesa', hex: '#2B9B9E', brand: 'Revesderecho Bamboo', code: '0081' },
+      { id: 'rdb_0014', name: 'Verde Suave', hex: '#94BA9E', brand: 'Revesderecho Bamboo', code: '0014' },
+      { id: 'rdb_0108', name: 'Verde', hex: '#357A52', brand: 'Revesderecho Bamboo', code: '0108' },
+      { id: 'rdb_0059', name: 'Gris', hex: '#8D9194', brand: 'Revesderecho Bamboo', code: '0059' },
+      { id: 'rdb_0109', name: 'Café', hex: '#6D4C3D', brand: 'Revesderecho Bamboo', code: '0109' },
+      { id: 'rdb_0002', name: 'Negro', hex: '#222120', brand: 'Revesderecho Bamboo', code: '0002' }
+    ]
+  },
+  {
+    id: 'revesderecho_cotton',
+    name: 'Revesderecho · Cotton',
+    brand: 'Revesderecho Cotton',
+    colors: [
+      { id: 'rdc_0001', name: 'Blanco', hex: '#F9F8F5', brand: 'Revesderecho Cotton', code: '0001' },
+      { id: 'rdc_0039', name: 'Blanco Invierno', hex: '#F1ECE1', brand: 'Revesderecho Cotton', code: '0039' },
+      { id: 'rdc_0049', name: 'Crudo', hex: '#E6DBC5', brand: 'Revesderecho Cotton', code: '0049' },
+      { id: 'rdc_0122', name: 'Nude', hex: '#DFC1AC', brand: 'Revesderecho Cotton', code: '0122' },
+      { id: 'rdc_0005', name: 'Beige Arena', hex: '#CBB69A', brand: 'Revesderecho Cotton', code: '0005' },
+      { id: 'rdc_0034', name: 'Amarillo Pastel', hex: '#F5E199', brand: 'Revesderecho Cotton', code: '0034' },
+      { id: 'rdc_0067', name: 'Mostaza', hex: '#D19A2B', brand: 'Revesderecho Cotton', code: '0067' },
+      { id: 'rdc_0107', name: 'Amarillo', hex: '#F2C53D', brand: 'Revesderecho Cotton', code: '0107' },
+      { id: 'rdc_0106', name: 'Naranjo', hex: '#E66D2E', brand: 'Revesderecho Cotton', code: '0106' },
+      { id: 'rdc_0078', name: 'Rojo', hex: '#C42E34', brand: 'Revesderecho Cotton', code: '0078' },
+      { id: 'rdc_0013', name: 'Rosa Viejo', hex: '#CC8B96', brand: 'Revesderecho Cotton', code: '0013' },
+      { id: 'rdc_0021', name: 'Celeste', hex: '#8ABBD8', brand: 'Revesderecho Cotton', code: '0021' },
+      { id: 'rdc_0081', name: 'Turquesa', hex: '#28999E', brand: 'Revesderecho Cotton', code: '0081' },
+      { id: 'rdc_0002', name: 'Negro', hex: '#21201F', brand: 'Revesderecho Cotton', code: '0002' }
+    ]
+  },
   {
     id: 'terracotta',
     name: 'Tierra & Terracota',
@@ -141,6 +195,136 @@ export const YARN_PALETTES: CuratedPalette[] = [
       { id: 'm_accent', name: 'Rojo Guía', hex: '#C44536' },
       { id: 'm_blue', name: 'Azul Guía', hex: '#2D6A9F' }
     ]
+  },
+  {
+    id: 'forest',
+    name: 'Bosque & Musgo',
+    colors: [
+      { id: 'f_bark', name: 'Corteza', hex: '#3B2F2A' },
+      { id: 'f_pine', name: 'Abeto', hex: '#26463B' },
+      { id: 'f_moss', name: 'Musgo', hex: '#5C7A52' },
+      { id: 'f_euc', name: 'Eucalipto', hex: '#88A692' },
+      { id: 'f_lichen', name: 'Liquen', hex: '#B9C4A3' },
+      { id: 'f_acorn', name: 'Bellota', hex: '#9E6F43' },
+      { id: 'f_cream', name: 'Crema', hex: '#EFE7DA' }
+    ]
+  },
+  {
+    id: 'mediterranean',
+    name: 'Atardecer Mediterráneo',
+    colors: [
+      { id: 'med_aegean', name: 'Azul Egeo', hex: '#264E70' },
+      { id: 'med_cobalt', name: 'Cobalto', hex: '#3E7CB1' },
+      { id: 'med_coral', name: 'Coral Quemado', hex: '#D95D39' },
+      { id: 'med_tangerine', name: 'Mandarina', hex: '#F18F3B' },
+      { id: 'med_gold', name: 'Sol Dorado', hex: '#F2C14E' },
+      { id: 'med_olive', name: 'Olivo', hex: '#7A8B52' },
+      { id: 'med_lime', name: 'Blanco Cal', hex: '#F7F3EC' }
+    ]
+  },
+  {
+    id: 'granny70s',
+    name: 'Granny Retro 70s',
+    colors: [
+      { id: 'g_choco', name: 'Chocolate', hex: '#4A3123' },
+      { id: 'g_burnt', name: 'Naranja 70s', hex: '#D15B28' },
+      { id: 'g_mustard', name: 'Mostaza', hex: '#DBA12B' },
+      { id: 'g_avocado', name: 'Palta', hex: '#738236' },
+      { id: 'g_teal', name: 'Turquesa Retro', hex: '#2C7A7B' },
+      { id: 'g_rust', name: 'Óxido', hex: '#A43E2B' },
+      { id: 'g_ecru', name: 'Crudo Vintage', hex: '#EDE2CE' }
+    ]
+  },
+  {
+    id: 'baby',
+    name: 'Bebé & Ajuar',
+    colors: [
+      { id: 'b_pearl', name: 'Gris Perla', hex: '#8A8F99' },
+      { id: 'b_cloud', name: 'Celeste Nube', hex: '#9EC5E6' },
+      { id: 'b_rose', name: 'Rosa Talco', hex: '#EBB9C6' },
+      { id: 'b_mint', name: 'Menta Bebé', hex: '#A7D8C9' },
+      { id: 'b_vanilla', name: 'Vainilla', hex: '#F6E3A6' },
+      { id: 'b_lilac', name: 'Lila Suave', hex: '#C7B8E3' },
+      { id: 'b_milk', name: 'Blanco Leche', hex: '#FBF8F3' }
+    ]
+  },
+  {
+    id: 'autumn',
+    name: 'Otoño & Especias',
+    colors: [
+      { id: 'au_plum', name: 'Ciruela Oscura', hex: '#58293A' },
+      { id: 'au_cinnamon', name: 'Canela', hex: '#9E4B2E' },
+      { id: 'au_pumpkin', name: 'Calabaza', hex: '#D4732B' },
+      { id: 'au_amber', name: 'Ámbar', hex: '#DFAA46' },
+      { id: 'au_olive', name: 'Verde Oliva', hex: '#636B3D' },
+      { id: 'au_hazelnut', name: 'Avellana', hex: '#A68160' },
+      { id: 'au_oat', name: 'Avena', hex: '#E8DEC8' }
+    ]
+  },
+  {
+    id: 'lavender',
+    name: 'Lavanda & Provenza',
+    colors: [
+      { id: 'lv_deep', name: 'Violeta Profundo', hex: '#4B3A6B' },
+      { id: 'lv_lav', name: 'Lavanda', hex: '#8570B3' },
+      { id: 'lv_lilac', name: 'Lila', hex: '#B9A6DC' },
+      { id: 'lv_mauve', name: 'Malva', hex: '#B87A96' },
+      { id: 'lv_sage', name: 'Romero', hex: '#7D9681' },
+      { id: 'lv_stone', name: 'Piedra Clara', hex: '#C7BFB5' },
+      { id: 'lv_ivory', name: 'Marfil', hex: '#F5EFE6' }
+    ]
+  },
+  {
+    id: 'coastal',
+    name: 'Marino & Costa',
+    colors: [
+      { id: 'co_navy', name: 'Azul Marino', hex: '#1B365D' },
+      { id: 'co_petrol', name: 'Petróleo', hex: '#28667A' },
+      { id: 'co_aqua', name: 'Agua Marina', hex: '#4FA3A5' },
+      { id: 'co_foam', name: 'Espuma', hex: '#A8D8D8' },
+      { id: 'co_sand', name: 'Arena', hex: '#DECBB1' },
+      { id: 'co_shell', name: 'Caracol', hex: '#E58A73' },
+      { id: 'co_salt', name: 'Blanco Sal', hex: '#F8F9FA' }
+    ]
+  },
+  {
+    id: 'boho_neutrals',
+    name: 'Boho & Neutros',
+    colors: [
+      { id: 'bn_charcoal', name: 'Carbón', hex: '#2D2A28' },
+      { id: 'bn_espresso', name: 'Espresso', hex: '#54433A' },
+      { id: 'bn_taupe', name: 'Topo', hex: '#87766A' },
+      { id: 'bn_latte', name: 'Café con Leche', hex: '#B59B84' },
+      { id: 'bn_sand', name: 'Yute', hex: '#D1BEA8' },
+      { id: 'bn_linen', name: 'Lino', hex: '#E8DFD3' },
+      { id: 'bn_bone', name: 'Hueso', hex: '#F7F3EC' }
+    ]
+  },
+  {
+    id: 'neon_pop',
+    name: 'Neón & Pop',
+    colors: [
+      { id: 'np_black', name: 'Negro', hex: '#1A1A1F' },
+      { id: 'np_magenta', name: 'Fucsia Pop', hex: '#E82E8A' },
+      { id: 'np_electric', name: 'Violeta Eléctrico', hex: '#7B3FE4' },
+      { id: 'np_cyan', name: 'Cian Vivo', hex: '#00B4D8' },
+      { id: 'np_lime', name: 'Lima', hex: '#80D42B' },
+      { id: 'np_yellow', name: 'Amarillo Flúor', hex: '#FFD60A' },
+      { id: 'np_white', name: 'Blanco Puro', hex: '#FFFFFF' }
+    ]
+  },
+  {
+    id: 'winter_festive',
+    name: 'Navidad & Invierno',
+    colors: [
+      { id: 'wf_crimson', name: 'Rojo Carmesí', hex: '#B02A30' },
+      { id: 'wf_burgundy', name: 'Borgoña', hex: '#6E1D2A' },
+      { id: 'wf_fir', name: 'Verde Pino', hex: '#1F4D3A' },
+      { id: 'wf_holly', name: 'Muérdago', hex: '#4B7F52' },
+      { id: 'wf_gold', name: 'Dorado', hex: '#D4A136' },
+      { id: 'wf_ice', name: 'Azul Hielo', hex: '#9EC1D6' },
+      { id: 'wf_snow', name: 'Nieve', hex: '#F5F7F9' }
+    ]
   }
 ];
 
@@ -151,7 +335,7 @@ export type EditorTool = 'DRAW' | 'ERASE' | 'SELECT' | 'EYEDROPPER' | 'PAN';
 export const CANVAS_MODE_LABELS: Record<CanvasMode, { label: string; short: string; desc: string }> = {
   RADIAL_ROUNDS: { label: 'En redondo (Radial)', short: 'En redondo', desc: 'Mandalas, grannies, posavasos y amigurumis' },
   GRID_ROWS: { label: 'Filas (Cuadrícula)', short: 'En filas', desc: 'Paños, bufandas, filet y tapestry' },
-  FREEFORM: { label: 'Lienzo libre', short: 'Libre', desc: 'Colocá símbolos en cualquier posición y ángulo' }
+  FREEFORM: { label: 'Lienzo libre', short: 'Libre', desc: 'Coloca símbolos en cualquier posición y ángulo' }
 };
 
 export const SYMMETRY_LABELS: Record<SymmetryMode, string> = {

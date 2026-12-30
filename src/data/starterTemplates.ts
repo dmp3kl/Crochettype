@@ -4,8 +4,12 @@ export function createStarterTemplates(): CrochetProject[] {
   return [radialMandalaTemplate(), laceRowTemplate(), tapestryHeartTemplate()];
 }
 
+function paletteById(id: string) {
+  return (YARN_PALETTES.find((p) => p.id === id) ?? YARN_PALETTES[0]).colors;
+}
+
 function radialMandalaTemplate(): CrochetProject {
-  const palette = YARN_PALETTES[0].colors;
+  const palette = paletteById('terracotta');
   const [cInk, cTerra, cOchre, cSage] = palette.map((c) => c.id);
   const spacing = 1.45;
   const now = Date.now();
@@ -99,7 +103,7 @@ function radialMandalaTemplate(): CrochetProject {
 }
 
 function laceRowTemplate(): CrochetProject {
-  const palette = YARN_PALETTES[2].colors;
+  const palette = paletteById('nordic');
   const cNavy = palette[0].id;
   const cPine = palette[1].id;
   const cMustard = palette[3].id;
@@ -160,7 +164,7 @@ function laceRowTemplate(): CrochetProject {
 }
 
 function tapestryHeartTemplate(): CrochetProject {
-  const palette = YARN_PALETTES[0].colors;
+  const palette = paletteById('terracotta');
   const cInk = palette[0].id;
   const cTerra = palette[1].id;
   const cCream = palette[4].id;

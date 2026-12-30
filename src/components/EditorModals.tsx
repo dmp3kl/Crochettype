@@ -12,7 +12,7 @@ import {
   Unlock,
   X
 } from 'lucide-react';
-import { ImageConversionResult, convertImageElement } from '../engine/imageToChart';
+import { ImageConversionResult, convertImageElement, extractPaletteFromImage } from '../engine/imageToChart';
 import { summarizePattern } from '../engine/patternSummary';
 import { drawStitchOnCanvas2D } from '../engine/stitchVectors';
 import { ExportFormat, exportAndDeliver } from '../export/downloadOrShare';
@@ -23,7 +23,9 @@ import {
   SYMMETRY_LABELS,
   StitchType,
   SymmetryMode,
-  YARN_PALETTES
+  YARN_PALETTES,
+  YarnColor,
+  formatYarnLabel
 } from '../model/types';
 
 /* 1. New Project Modal */
@@ -113,15 +115,30 @@ export const NewProjectModal: React.FC<{
         </div>
 
         <div className="field">
-          <label>Paleta de hilos</label>
-          <div className="dock-row">
+          <label>Paleta de hilos ({YARN_PALETTES.length} disponibles)</label>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 160, overflowY: 'auto' }}>
             {YARN_PALETTES.map((p) => (
               <button
                 key={p.id}
                 className={`chip ${paletteId === p.id ? 'active' : ''}`}
+                style={{ justifyContent: 'space-between', padding: '7px 12px', borderRadius: 12 }}
                 onClick={() => setPaletteId(p.id)}
               >
-                {p.name}
+                <span>{p.name}</span>
+                <span style={{ display: 'inline-flex', gap: 3 }}>
+                  {p.colors.slice(0, 6).map((c) => (
+                    <span
+                      key={c.id}
+                      style={{
+                        width: 12,
+                        height: 12,
+                        borderRadius: '50%',
+                        background: c.hex,
+                        border: '1px solid rgba(0,0,0,0.2)'
+                      }}
+                    />
+                  ))}
+                </span>
               </button>
             ))}
           </div>
@@ -296,12 +313,46 @@ export const PaletteModal: React.FC<{
   project: CrochetProject;
   selectedColorId: string;
   onSelectColor: (id: string) => void;
-  onApplyCurated: (paletteId: string) => void;
-  onAddCustom: (name: string, hex: string) => void;
+  onApplyCurated: (paletteId: string, replace: boolean) => void;
+  onApplyCustomPalette: (colors: YarnColor[], label: string, replace: boolean) => void;
+  onAddCustom: (name: string, hex: string, brand?: string, code?: string) => void;
+  onRemoveColor: (id: string) => void;
   onClose: () => void;
-}> = ({ project, selectedColorId, onSelectColor, onApplyCurated, onAddCustom, onClose }) => {
+}> = ({
+  project,
+  selectedColorId,
+  onSelectColor,
+  onApplyCurated,
+  onApplyCustomPalette,
+  onAddCustom,
+  onRemoveColor,
+  onClose
+}) => {
   const [customName, setCustomName] = useState('');
-  const [customHex, setCustomHex] = useState('#C4623F');
+  const [customBrand, setCustomBrand] = useState('');
+  const [customCode, setCustomCode] = useState('');
+  const [customHex, setCustomHex] = useState('#E36B2C');
+
+  const [extractImg, setExtractImg] = useState<HTMLImageElement | null>(null);
+  const [extractCount, setExtractCount] = useState(8);
+  const [extractBrand, setExtractBrand] = useState('Revesderecho');
+  const [extractedColors, setExtractedColors] = useState<YarnColor[]>([]);
+
+  const handleExtractFile = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => setExtractImg(img);
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  useEffect(() => {
+    if (!extractImg) return;
+    setExtractedColors(extractPaletteFromImage(extractImg, extractCount, extractBrand));
+  }, [extractImg, extractCount, extractBrand]);
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -311,43 +362,208 @@ export const PaletteModal: React.FC<{
           <button className="icon-btn" onClick={onClose}><X size={18} /></button>
         </div>
 
-        <div className="dock-row" style={{ flexWrap: 'wrap', gap: 10 }}>
-          {project.palette.map((yarn) => (
-            <button
-              key={yarn.id}
-              onClick={() => onSelectColor(yarn.id)}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 4,
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer'
-              }}
-            >
-              <span
-                className={`swatch ${yarn.id === selectedColorId ? 'active' : ''}`}
-                style={{ background: yarn.hex, width: 34, height: 34 }}
-              />
-              <span style={{ fontSize: '0.7rem', color: 'var(--ink-muted)' }}>{yarn.name}</span>
-            </button>
-          ))}
-        </div>
-
         <div className="field">
-          <label>Sumar paleta artesanal</label>
-          <div className="dock-row" style={{ flexWrap: 'wrap' }}>
-            {YARN_PALETTES.map((p) => (
-              <button key={p.id} className="btn btn-tonal" style={{ padding: '6px 10px', fontSize: '0.78rem' }} onClick={() => onApplyCurated(p.id)}>
-                + {p.name}
-              </button>
+          <label>Hilos en este proyecto ({project.palette.length})</label>
+          <div className="dock-row" style={{ flexWrap: 'wrap', gap: 10 }}>
+            {project.palette.map((yarn) => (
+              <div
+                key={yarn.id}
+                title={formatYarnLabel(yarn)}
+                style={{
+                  position: 'relative',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 2
+                }}
+              >
+                <button
+                  onClick={() => onSelectColor(yarn.id)}
+                  style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                >
+                  <span
+                    className={`swatch ${yarn.id === selectedColorId ? 'active' : ''}`}
+                    style={{ background: yarn.hex, width: 34, height: 34, display: 'block' }}
+                  />
+                </button>
+                {project.palette.length > 1 && (
+                  <button
+                    onClick={() => onRemoveColor(yarn.id)}
+                    title="Quitar hilo"
+                    style={{
+                      position: 'absolute',
+                      top: -4,
+                      right: -4,
+                      width: 16,
+                      height: 16,
+                      borderRadius: '50%',
+                      border: '1px solid var(--outline)',
+                      background: 'var(--bg)',
+                      fontSize: '0.62rem',
+                      lineHeight: 1,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    ×
+                  </button>
+                )}
+                <span style={{ fontSize: '0.68rem', color: 'var(--ink)', maxWidth: 62, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {yarn.name}
+                </span>
+                {yarn.code && (
+                  <span style={{ fontSize: '0.6rem', color: 'var(--ink-muted)' }}>{yarn.code}</span>
+                )}
+              </div>
             ))}
           </div>
         </div>
 
         <div className="field">
-          <label>Crear hilo personalizado</label>
+          <label>Catálogo de paletas y cartas ({YARN_PALETTES.length})</label>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 200, overflowY: 'auto' }}>
+            {YARN_PALETTES.map((p) => (
+              <div
+                key={p.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  padding: '8px 10px',
+                  borderRadius: 12,
+                  background: 'var(--surface)',
+                  border: '1px solid var(--outline-soft)'
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>
+                    {p.name}{' '}
+                    <span style={{ fontSize: '0.7rem', color: 'var(--ink-muted)', fontWeight: 400 }}>
+                      ({p.colors.length})
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
+                    {p.colors.slice(0, 10).map((c) => (
+                      <span
+                        key={c.id}
+                        title={formatYarnLabel(c)}
+                        style={{
+                          width: 14,
+                          height: 14,
+                          borderRadius: '50%',
+                          background: c.hex,
+                          border: '1px solid rgba(0,0,0,0.22)'
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+                  <button
+                    className="btn btn-tonal"
+                    style={{ padding: '5px 9px', fontSize: '0.74rem' }}
+                    onClick={() => onApplyCurated(p.id, false)}
+                  >
+                    + Sumar
+                  </button>
+                  <button
+                    className="btn btn-primary"
+                    style={{ padding: '5px 9px', fontSize: '0.74rem' }}
+                    onClick={() => onApplyCurated(p.id, true)}
+                  >
+                    Usar
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Extract palette from photo or yarn color chart screenshot */}
+        <div
+          className="field"
+          style={{
+            padding: 10,
+            borderRadius: 14,
+            background: 'var(--surface)',
+            border: '1px solid var(--outline-soft)',
+            gap: 8
+          }}
+        >
+          <label>Extraer paleta desde foto de ovillos o carta de colores</label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <label className="btn btn-tonal" style={{ flex: 1, fontSize: '0.8rem', padding: '7px 10px' }}>
+              <ImageIcon size={15} />
+              {extractImg ? 'Cambiar foto/carta' : 'Subir foto o captura'}
+              <input
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={(e) => handleExtractFile(e.target.files?.[0])}
+              />
+            </label>
+            <input
+              className="text-input"
+              style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
+              placeholder="Marca (ej. Revesderecho)"
+              value={extractBrand}
+              onChange={(e) => setExtractBrand(e.target.value)}
+            />
+          </div>
+
+          {extractImg && (
+            <>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem' }}>
+                <span>Colores a extraer: {extractCount}</span>
+                <input
+                  type="range"
+                  min={3}
+                  max={14}
+                  value={extractCount}
+                  onChange={(e) => setExtractCount(Number(e.target.value))}
+                  style={{ width: '55%' }}
+                />
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {extractedColors.map((c) => (
+                  <span
+                    key={c.id}
+                    title={`${c.name} ${c.hex}`}
+                    style={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: '50%',
+                      background: c.hex,
+                      border: '1.5px solid var(--outline)'
+                    }}
+                  />
+                ))}
+              </div>
+              <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                <button
+                  className="btn btn-tonal"
+                  style={{ padding: '6px 10px', fontSize: '0.76rem' }}
+                  onClick={() => onApplyCustomPalette(extractedColors, extractBrand || 'Imagen', false)}
+                >
+                  + Sumar extraídos
+                </button>
+                <button
+                  className="btn btn-primary"
+                  style={{ padding: '6px 10px', fontSize: '0.76rem' }}
+                  onClick={() => onApplyCustomPalette(extractedColors, extractBrand || 'Imagen', true)}
+                >
+                  Usar paleta extraída
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="field">
+          <label>Crear hilo personalizado (con marca y código opcional)</label>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <input
               type="color"
@@ -357,19 +573,41 @@ export const PaletteModal: React.FC<{
             />
             <input
               className="text-input"
-              placeholder="Ej. Borgoña suave"
+              placeholder="Color (ej. Naranjo)"
               value={customName}
               onChange={(e) => setCustomName(e.target.value)}
             />
             <button
               className="btn btn-primary"
               onClick={() => {
-                onAddCustom(customName.trim() || 'Hilo nuevo', customHex.toUpperCase());
+                onAddCustom(
+                  customName.trim() || 'Hilo nuevo',
+                  customHex.toUpperCase(),
+                  customBrand.trim() || undefined,
+                  customCode.trim() || undefined
+                );
                 setCustomName('');
+                setCustomCode('');
               }}
             >
               Sumar
             </button>
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+            <input
+              className="text-input"
+              style={{ fontSize: '0.8rem', padding: '7px 10px' }}
+              placeholder="Marca / Línea (ej. Revesderecho Bamboo)"
+              value={customBrand}
+              onChange={(e) => setCustomBrand(e.target.value)}
+            />
+            <input
+              className="text-input"
+              style={{ width: 110, fontSize: '0.8rem', padding: '7px 10px' }}
+              placeholder="Cód. 0068"
+              value={customCode}
+              onChange={(e) => setCustomCode(e.target.value)}
+            />
           </div>
         </div>
       </div>

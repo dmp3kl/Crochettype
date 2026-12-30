@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createStarterTemplates } from '../data/starterTemplates';
 import { HistoryManager } from '../engine/history';
-import { convertRgbaGrid } from '../engine/imageToChart';
+import { convertRgbaGrid, extractPaletteFromRgba } from '../engine/imageToChart';
 import { summarizePattern } from '../engine/patternSummary';
 import { primitivesFor, stitchToSvgGroup } from '../engine/stitchVectors';
 import { expandStitch } from '../engine/symmetry';
 import { exportProjectToSvg } from '../export/svgExporter';
-import { PlacedStitch, STITCH_CATALOG } from '../model/types';
+import { PlacedStitch, STITCH_CATALOG, YARN_PALETTES, formatYarnLabel } from '../model/types';
 
 describe('SymmetryEngine', () => {
   it('mirrors horizontally and deduplicates axis points', () => {
@@ -69,6 +69,26 @@ describe('ImageToChartConverter', () => {
     const r1 = res.layer.stitches.filter((s) => s.rowOrRound === 1);
     const r2 = res.layer.stitches.filter((s) => s.rowOrRound === 2);
     expect(r1[0].y).toBeGreaterThan(r2[0].y);
+  });
+
+  it('extracts yarn palette from RGBA image data with brand metadata', () => {
+    const rgba = new Uint8ClampedArray([
+      227, 107, 44, 255, 227, 107, 44, 255,
+      43, 155, 158, 255, 43, 155, 158, 255
+    ]);
+    const extracted = extractPaletteFromRgba(rgba, 2, 'Revesderecho');
+    expect(extracted).toHaveLength(2);
+    expect(extracted[0].brand).toBe('Revesderecho');
+  });
+});
+
+describe('Brand Yarn Palettes', () => {
+  it('includes Revesderecho Bamboo with code 0068 Orange', () => {
+    const bamboo = YARN_PALETTES.find((p) => p.id === 'revesderecho_bamboo');
+    expect(bamboo).toBeDefined();
+    const orange = bamboo!.colors.find((c) => c.code === '0068');
+    expect(orange).toBeDefined();
+    expect(formatYarnLabel(orange!)).toContain('0068');
   });
 });
 
